@@ -35,12 +35,11 @@ jobs:
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAP_GITHUB_TOKEN: ${{ secrets.TAP_GITHUB_TOKEN }}
 
-      - name: Update Homebrew formula
+      - name: Update Homebrew formula and Scoop manifest
         env:
           TAP_GITHUB_TOKEN: ${{ secrets.TAP_GITHUB_TOKEN }}
-        run: scripts/package-repos.sh publish --tag "${GITHUB_REF_NAME}" --checksums dist/checksums.txt --formula
+        run: scripts/package-repos.sh publish --tag "${GITHUB_REF_NAME}" --checksums dist/checksums.txt --formula --scoop
 
   update-existing-release:
     if: github.event_name == 'workflow_dispatch'
