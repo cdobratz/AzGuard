@@ -112,4 +112,25 @@ PY
 second="$(python3 "$PY" --tag v1.2.0 --checksums "${DATA}/v1.2.0-checksums.txt" --manifest "${tmp}/azguard.json")"
 [[ "$second" == "unchanged" ]]
 
+# A GoReleaser-written manifest (v1.2.1) has no checkver or autoupdate.
+# The patch adds both and keeps the per-architecture bin it already has.
+python3 - "${DATA}/scoop-before.json" "${tmp}/goreleaser.json" <<'PY'
+import json, sys
+doc = json.load(open(sys.argv[1]))
+del doc["checkver"], doc["autoupdate"]
+json.dump(doc, open(sys.argv[2], "w"), indent=2)
+PY
+status="$(python3 "$PY" --tag v1.2.0 --checksums "${DATA}/v1.2.0-checksums.txt" --manifest "${tmp}/goreleaser.json")"
+[[ "$status" == "updated" ]]
+python3 - "${tmp}/goreleaser.json" <<'PY'
+import json, sys
+doc = json.load(open(sys.argv[1]))
+assert doc["version"] == "1.2.0"
+assert doc["checkver"] == {"github": "https://github.com/cdobratz/AzGuard"}
+auto = doc["autoupdate"]
+assert auto["architecture"]["64bit"]["url"].endswith("/v$version/azguard_$version_windows_amd64.zip")
+assert auto["architecture"]["arm64"]["url"].endswith("/v$version/azguard_$version_windows_arm64.zip")
+assert auto["hash"]["url"].endswith("/v$version/checksums.txt")
+PY
+
 echo "package-repos tests passed"
