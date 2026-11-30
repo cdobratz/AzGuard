@@ -2,7 +2,8 @@
 """Update version, urls, and hashes in the azguard Scoop manifest.
 
 Leaves description, homepage, license, bin, checkver, and autoupdate as they
-are. Hash values keep a sha256: prefix when the current hash uses one.
+are, and adds the default checkver and autoupdate when either is missing.
+Hash values keep a sha256: prefix when the current hash uses one.
 Exits 0 after printing "unchanged" or "updated".
 """
 
@@ -13,6 +14,19 @@ import json
 import re
 import sys
 from pathlib import Path
+
+
+RELEASES = "https://github.com/cdobratz/AzGuard/releases/download"
+
+DEFAULT_CHECKVER = {"github": "https://github.com/cdobratz/AzGuard"}
+
+DEFAULT_AUTOUPDATE = {
+    "architecture": {
+        "64bit": {"url": f"{RELEASES}/v$version/azguard_$version_windows_amd64.zip"},
+        "arm64": {"url": f"{RELEASES}/v$version/azguard_$version_windows_arm64.zip"},
+    },
+    "hash": {"url": f"{RELEASES}/v$version/checksums.txt"},
+}
 
 
 def version_of(tag: str) -> str:
@@ -63,11 +77,10 @@ def update(manifest: dict, tag: str, sums: dict[str, str]) -> dict:
         if not isinstance(entry, dict):
             entry = {}
             architecture[arch] = entry
-        entry["url"] = (
-            "https://github.com/cdobratz/AzGuard/releases/download/"
-            f"{tag}/{filename}"
-        )
+        entry["url"] = f"{RELEASES}/{tag}/{filename}"
         entry["hash"] = hash_value(entry.get("hash"), require(sums, filename))
+    updated.setdefault("checkver", json.loads(json.dumps(DEFAULT_CHECKVER)))
+    updated.setdefault("autoupdate", json.loads(json.dumps(DEFAULT_AUTOUPDATE)))
     return updated
 
 

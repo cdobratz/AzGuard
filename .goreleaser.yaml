@@ -53,21 +53,8 @@ release:
   draft: false
   prerelease: auto
 
-# Homebrew Formula/azguard.rb is updated by scripts/package-repos.sh after
-# this release, not by GoReleaser. brews is deprecated and a cask would
-# replace the formula people already install.
-scoops:
-  - name: azguard
-    directory: bucket
-    homepage: https://azguard.dev
-    description: Find and clean up forgotten and AI-agent-created cloud resources on Azure and AWS.
-    license: MIT
-    commit_author:
-      name: azguard-releaser
-      email: noreply@azguard.dev
-    repository:
-      owner: cdobratz
-      name: scoop-azguard
-      branch: master
-      token: "{{ .Env.TAP_GITHUB_TOKEN }}"
-    skip_upload: '{{ if index .Env "TAP_GITHUB_TOKEN" }}false{{ else }}true{{ end }}'
+# Homebrew Formula/azguard.rb and Scoop bucket/azguard.json are updated by
+# scripts/package-repos.sh after this release, not by GoReleaser. brews is
+# deprecated and a cask would replace the formula people already install.
+# GoReleaser's scoops output has no checkver or autoupdate and overwrote them
+# in v1.2.1, so the script patches version, urls, and hashes instead.
